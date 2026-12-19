@@ -25,7 +25,6 @@ You can install and run **Smart Hotel System** as a standalone Windows desktop a
 1. **Download:**
    - 👉 [**Direct Download Installer (`Smart-Hotel-System-Setup.exe`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Setup.exe) *(Recommended — one-click Windows installer)*
    - 📦 [**Portable ZIP (`Smart-Hotel-System-Windows.zip`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip)
-   - Or view all assets on [GitHub Releases](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases)
 2. **Install & Launch:** Double-click **`Smart-Hotel-System-Setup.exe`** on any Windows 10/11 computer to install and launch the application immediately.
 
 ---
