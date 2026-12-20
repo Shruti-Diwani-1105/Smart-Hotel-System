@@ -12,9 +12,20 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
 
-[Overview](#-system-overview) • [Architecture](#-architecture) • [Key Features](#-key-features) • [Tech Stack](#-technology-stack) • [Quick Start](#-windows-10--11-quick-start) • [Roles](#-user-roles--credentials) • [Testing](#-automated-testing)
+[Overview](#-system-overview) • [Download](#-download-standalone-desktop-app-exe) • [Architecture](#-architecture) • [Key Features](#-key-features) • [Tech Stack](#-technology-stack) • [Quick Start](#-windows-10--11-quick-start) • [Roles](#-user-roles--credentials) • [Testing](#-automated-testing)
 
 </div>
+
+---
+
+## 💾 Download Standalone Desktop App (.exe)
+
+You can run **Smart Hotel System** as a standalone Windows desktop application without installing Python, Git, or dependencies:
+
+1. **Download:**
+   - 👉 [**Direct Download (`Smart-Hotel-System-Windows.zip`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip)
+   - Or via [GitHub Releases](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases)
+2. **Launch:** Extract the downloaded `.zip` folder and simply double-click **`Smart Hotel System.exe`** on any Windows 10/11 computer to open and use the application immediately.
 
 ---
 
