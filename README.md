@@ -20,12 +20,13 @@
 
 ## 💾 Download Standalone Desktop App (.exe)
 
-You can run **Smart Hotel System** as a standalone Windows desktop application without installing Python, Git, or dependencies:
+You can install and run **Smart Hotel System** as a standalone Windows desktop application without installing Python, Git, or dependencies:
 
 1. **Download:**
-   - 👉 [**Direct Download (`Smart-Hotel-System-Windows.zip`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip)
-   - Or via [GitHub Releases](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases)
-2. **Launch:** Extract the downloaded `.zip` folder and simply double-click **`Smart Hotel System.exe`** on any Windows 10/11 computer to open and use the application immediately.
+   - 👉 [**Direct Download Installer (`Smart-Hotel-System-Setup.exe`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Setup.exe) *(Recommended — one-click Windows installer)*
+   - 📦 [**Portable ZIP (`Smart-Hotel-System-Windows.zip`)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip)
+   - Or view all assets on [GitHub Releases](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases)
+2. **Install & Launch:** Double-click **`Smart-Hotel-System-Setup.exe`** on any Windows 10/11 computer to install and launch the application immediately.
 
 ---
 
