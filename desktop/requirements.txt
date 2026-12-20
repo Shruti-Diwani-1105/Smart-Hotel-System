@@ -1,0 +1,4 @@
+PySide6>=6.7.0
+requests>=2.32.0
+websockets>=13.0
+python-escpos>=3.1

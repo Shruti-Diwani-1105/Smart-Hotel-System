@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Smart Hotel System",
+    "slug": "smart-hotel-system",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#172B4D"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#172B4D"
+      },
+      "package": "com.grandimperial.staff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.grandimperial.staff"
+    }
+  }
+}
