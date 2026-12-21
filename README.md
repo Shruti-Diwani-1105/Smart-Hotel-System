@@ -16,20 +16,6 @@
 
 </div>
 
----
-
-## 💾 Download Standalone Desktop App (.exe)
-
-You can install and run **Smart Hotel System** as a standalone Windows desktop application without installing Python, Git, or dependencies:
-
-1. **Download:**
-   - 👉 [**Direct Download Installer (`Smart-Hotel-System-Setup.exe` — 159 MB)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Setup.exe) *(Recommended — one-click Windows installer)*
-   - 📦 [**Portable ZIP (`Smart-Hotel-System-Windows.zip` — 231 MB)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip) *(Extract and run `Smart Hotel System.exe`)*
-2. **Install & Launch:** Double-click **`Smart-Hotel-System-Setup.exe`** (or extract the portable ZIP and launch **`Smart Hotel System.exe`**) on any Windows 10/11 computer to start the application immediately.
-3. **Latest Updates:** Includes Forgot Password with 3-step Email OTP verification and Admin controls to remove tables and rooms.
-
----
-
 ## 🌟 System Overview
 
 The **Smart Hotel & Restaurant Management System** is an on-premises hospitality suite built to operate autonomously on a hotel's local Wi-Fi network without requiring constant internet access.
