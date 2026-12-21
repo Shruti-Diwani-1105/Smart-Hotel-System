@@ -1,6 +1,6 @@
 ; Inno Setup Script for Smart Hotel System (Windows 10/11)
 #define MyAppName "Smart Hotel System"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Smart Hotel System"
 #define MyAppExeName "Smart Hotel System.exe"
 
@@ -17,7 +17,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\..\dist\installer
-OutputBaseFilename=Smart Hotel System Setup
+OutputBaseFilename=Smart-Hotel-System-Setup
 SetupIconFile=..\..\desktop\assets\app_icon.ico
 Compression=lzma2
 SolidCompression=yes
