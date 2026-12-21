@@ -217,6 +217,12 @@ class ApiClient {
     });
   }
 
+  static deleteRoom(roomId) {
+    return this.request(`/rooms/${roomId}`, {
+      method: "DELETE"
+    });
+  }
+
   static updateRoomStatus(roomId, payload) {
     return this.request(`/rooms/${roomId}/status`, {
       method: "PATCH",
@@ -257,6 +263,12 @@ class ApiClient {
     return this.request("/tables/", {
       method: "POST",
       body: JSON.stringify(payload)
+    });
+  }
+
+  static deleteTable(tableId) {
+    return this.request(`/tables/${tableId}`, {
+      method: "DELETE"
     });
   }
 

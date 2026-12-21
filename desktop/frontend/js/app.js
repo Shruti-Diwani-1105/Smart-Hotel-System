@@ -1201,14 +1201,19 @@ const App = {
               ${tables.map((t) => `
                 <div class="grid-card ${t.status}" onclick="App.onTableClick('${t.id}', '${t.status}', '${t.active_order_id || ''}')">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <b style="font-size:16px;">${t.table_number}</b>
-                    <span class="badge badge-neutral">${t.category}</span>
+                    <b style="font-size:16px;">${this.escapeHtml(t.table_number)}</b>
+                    <span class="badge badge-neutral">${this.escapeHtml(t.category)}</span>
                   </div>
                   <div style="font-size:12px; color:var(--text-muted);">Capacity: ${t.seating_capacity} Guests</div>
-                  <div style="margin-top:auto; font-size:12px; font-weight:600;">
-                    ${t.status === 'occupied' ? `<span style="color:var(--danger);">Occupied: ${this.formatPaise(t.running_total_paise)}</span>` : 
-                      (t.status === 'waiting_bill' ? `<span style="color:var(--warning);">Waiting Bill: ${this.formatPaise(t.running_total_paise)}</span>` : 
-                      `<span style="color:var(--success);">Available</span>`)}
+                  <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:600;">
+                    <span>
+                      ${t.status === 'occupied' ? `<span style="color:var(--danger);">Occupied: ${this.formatPaise(t.running_total_paise)}</span>` : 
+                        (t.status === 'waiting_bill' ? `<span style="color:var(--warning);">Waiting Bill: ${this.formatPaise(t.running_total_paise)}</span>` : 
+                        `<span style="color:var(--success);">Available</span>`)}
+                    </span>
+                    ${isAdmin && t.status === 'available' ? `
+                      <button type="button" class="btn btn-danger-outline btn-sm" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); App.confirmRemoveTable('${this.escapeHtml(t.id)}', '${this.escapeHtml(t.table_number)}')">Remove</button>
+                    ` : ""}
                   </div>
                 </div>
               `).join("")}
@@ -1227,6 +1232,82 @@ const App = {
     } else {
       this.showToast("Table is currently available for walk-in guests or reservations.", "info");
     }
+  },
+
+  showConfirmRemoveModal({ title, message, confirmLabel = "Remove", onConfirm }) {
+    const modal = document.getElementById("main-modal");
+    const container = document.getElementById("modal-container");
+    modal.style.display = "flex";
+
+    container.innerHTML = `
+      <div class="modal-header">
+        <b>${this.escapeHtml(title)}</b>
+        <button type="button" style="border:none; background:none; font-size:20px; cursor:pointer;" onclick="App.closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0; font-size:14px; color:var(--text-secondary); line-height:1.5;">${this.escapeHtml(message)}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="App.closeModal()">Cancel</button>
+        <button type="button" id="confirm-remove-btn" class="btn btn-danger-outline" style="font-weight:600;">${this.escapeHtml(confirmLabel)}</button>
+      </div>
+    `;
+
+    const btn = document.getElementById("confirm-remove-btn");
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      btn.textContent = "Removing...";
+      try {
+        await onConfirm();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = confirmLabel;
+      }
+    });
+  },
+
+  confirmRemoveTable(tableId, tableNumber) {
+    if (!this.isAdmin()) {
+      this.showToast("Only admins can remove tables.", "warning");
+      return;
+    }
+    this.showConfirmRemoveModal({
+      title: `Remove Table ${tableNumber}`,
+      message: `Are you sure you want to remove table "${tableNumber}" from the restaurant floor plan?`,
+      confirmLabel: "Remove Table",
+      onConfirm: async () => {
+        try {
+          await ApiClient.deleteTable(tableId);
+          this.closeModal();
+          this.showToast(`Table '${tableNumber}' removed`, "success");
+          this.renderTablesView();
+        } catch (err) {
+          this.showToast(err.message || "Failed to remove table", "danger");
+        }
+      }
+    });
+  },
+
+  confirmRemoveRoom(roomId, roomNumber) {
+    if (!this.isAdmin()) {
+      this.showToast("Only admins can remove rooms.", "warning");
+      return;
+    }
+    this.showConfirmRemoveModal({
+      title: `Remove Room ${roomNumber}`,
+      message: `Are you sure you want to remove Room ${roomNumber} from the hotel directory?`,
+      confirmLabel: "Remove Room",
+      onConfirm: async () => {
+        try {
+          await ApiClient.deleteRoom(roomId);
+          this.closeModal();
+          this.showToast(`Room ${roomNumber} removed`, "success");
+          this.renderRoomsView();
+        } catch (err) {
+          this.showToast(err.message || "Failed to remove room", "danger");
+        }
+      }
+    });
   },
 
   showAddTableModal() {
@@ -1565,11 +1646,16 @@ const App = {
                   <span style="display:block; font-size:11px; font-weight:500; color:var(--text-muted);">${this.escapeHtml(booking.booking_code)}</span>
                 </div>
               ` : ""}
-              <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:600;">
+              <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:600; flex-wrap:wrap;">
                 <span style="color:${meta.color};">● ${this.escapeHtml(meta.label)}${r.status === "available" ? ` (${this.formatPaise(ratePaise)}/night)` : ""}</span>
-                ${r.status === "cleaning" || r.status === "maintenance" ? `
-                  <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); App.quickMarkRoomAvailable('${this.escapeHtml(r.id)}', '${this.escapeHtml(r.room_number)}')">Mark Available</button>
-                ` : ""}
+                <div style="display:flex; align-items:center; gap:6px;">
+                  ${r.status === "cleaning" || r.status === "maintenance" ? `
+                    <button type="button" class="btn btn-primary btn-sm" style="padding:4px 8px; font-size:11px;" onclick="event.stopPropagation(); App.quickMarkRoomAvailable('${this.escapeHtml(r.id)}', '${this.escapeHtml(r.room_number)}')">Mark Available</button>
+                  ` : ""}
+                  ${this.isAdmin() && r.status !== "occupied" && r.status !== "reserved" ? `
+                    <button type="button" class="btn btn-danger-outline btn-sm" style="padding:3px 8px; font-size:11px;" onclick="event.stopPropagation(); App.confirmRemoveRoom('${this.escapeHtml(r.id)}', '${this.escapeHtml(r.room_number)}')">Remove</button>
+                  ` : ""}
+                </div>
               </div>
             </div>
           `;

@@ -1,5 +1,5 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from backend.app.database.session import get_db
 from backend.app.models.restaurant import Table, Order
@@ -67,3 +67,29 @@ def update_table_status(
     table.status = status
     db.commit()
     return {"message": f"Table {table.table_number} status updated to {status}"}
+
+
+@router.delete("/{table_id}", dependencies=[Depends(RequireRoles(["admin"]))])
+def delete_table(table_id: str, db: Session = Depends(get_db)):
+    table = db.query(Table).filter(Table.id == table_id).first()
+    if not table:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Table not found")
+
+    active_order = db.query(Order).filter(
+        Order.table_id == table.id,
+        Order.status.in_(["new", "accepted", "preparing", "ready", "served"]),
+    ).first()
+    if table.status in ("occupied", "waiting_bill") or active_order:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot remove table '{table.table_number}' while it is occupied or has active orders.",
+        )
+
+    # Detach historical completed/cancelled orders before removing the table
+    db.query(Order).filter(Order.table_id == table.id).update(
+        {"table_id": None}, synchronize_session=False
+    )
+    table_number = table.table_number
+    db.delete(table)
+    db.commit()
+    return {"message": f"Table '{table_number}' removed"}

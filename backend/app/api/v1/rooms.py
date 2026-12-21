@@ -2,7 +2,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from backend.app.database.session import get_db
-from backend.app.models.hotel import Room, RoomCategory
+from backend.app.models.hotel import Room, RoomCategory, RoomBooking
 from backend.app.schemas.hotel import (
     RoomCategoryCreate, RoomCategoryResponse,
     RoomCreate, RoomResponse, RoomStatusUpdate
@@ -53,6 +53,35 @@ def create_room(payload: RoomCreate, db: Session = Depends(get_db)):
     db.refresh(room)
     return room
 
+
+@router.delete("/{room_id}", dependencies=[Depends(RequireRoles(["admin"]))])
+def delete_room(room_id: str, db: Session = Depends(get_db)):
+    room = db.query(Room).filter(Room.id == room_id).first()
+    if not room:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    active_booking = db.query(RoomBooking).filter(
+        RoomBooking.room_id == room.id,
+        RoomBooking.status == "active",
+    ).first()
+    if room.status in ("occupied", "reserved") or active_booking:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot remove Room {room.room_number} while it is occupied or has an active booking.",
+        )
+
+    has_history = db.query(RoomBooking).filter(RoomBooking.room_id == room.id).first()
+    if has_history:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot remove Room {room.room_number} because it has past booking history. Set it to Maintenance instead.",
+        )
+
+    room_number = room.room_number
+    db.delete(room)
+    db.commit()
+    return {"message": f"Room {room_number} removed"}
+
 @router.patch("/{room_id}/status", response_model=RoomResponse, dependencies=[Depends(RequireRoles(["receptionist", "admin"]))])
 def update_room_status(room_id: str, payload: RoomStatusUpdate, db: Session = Depends(get_db)):
     room = db.query(Room).filter(Room.id == room_id).first()
@@ -64,3 +93,32 @@ def update_room_status(room_id: str, payload: RoomStatusUpdate, db: Session = De
     db.commit()
     db.refresh(room)
     return room
+
+
+@router.delete("/{room_id}", dependencies=[Depends(RequireRoles(["admin"]))])
+def delete_room(room_id: str, db: Session = Depends(get_db)):
+    room = db.query(Room).filter(Room.id == room_id).first()
+    if not room:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Room not found")
+
+    active_booking = db.query(RoomBooking).filter(
+        RoomBooking.room_id == room.id,
+        RoomBooking.status == "active",
+    ).first()
+    if room.status in ("occupied", "reserved") or active_booking:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot remove Room {room.room_number} while it is occupied or has an active booking.",
+        )
+
+    has_history = db.query(RoomBooking).filter(RoomBooking.room_id == room.id).first()
+    if has_history:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot remove Room {room.room_number} because it has past booking history. Set it to Maintenance instead.",
+        )
+
+    room_number = room.room_number
+    db.delete(room)
+    db.commit()
+    return {"message": f"Room {room_number} removed"}
