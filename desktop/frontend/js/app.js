@@ -12,6 +12,8 @@ const App = {
       const renderAuthRoute = () => {
         if (window.location.hash === "#register") {
           this.renderRegister();
+        } else if (window.location.hash === "#forgot-password") {
+          this.renderForgotPassword();
         } else {
           this.renderLogin();
         }
@@ -222,6 +224,73 @@ const App = {
     };
   },
 
+  renderPasswordRulesHtml(prefix = "rule") {
+    const checkIconSvg = `
+      <svg class="password-rule-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3.2 8.5L6.4 11.7L12.8 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `;
+    const rules = [
+      { key: "length", label: "8+ chars" },
+      { key: "uppercase", label: "Uppercase" },
+      { key: "lowercase", label: "Lowercase" },
+      { key: "number", label: "Number" }
+    ];
+    return `
+      <div class="password-rules" aria-live="polite">
+        ${rules.map((r) => `
+          <div class="password-rule" id="${prefix}-${r.key}" data-rule="${r.key}">
+            ${checkIconSvg}
+            <span>${r.label}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  bindPasswordChecklist(passwordInputId, confirmInputId, confirmHintId, prefix = "rule") {
+    const passwordInput = document.getElementById(passwordInputId);
+    const confirmInput = document.getElementById(confirmInputId);
+    const confirmHint = document.getElementById(confirmHintId);
+
+    const updatePasswordChecklist = (highlightUnmet = false) => {
+      const checks = this.checkPasswordRules(passwordInput.value);
+      Object.entries(checks).forEach(([key, met]) => {
+        const el = document.getElementById(`${prefix}-${key}`);
+        if (!el) return;
+        el.classList.toggle("met", met);
+        el.classList.toggle("unmet-error", !met && highlightUnmet);
+      });
+      return Object.values(checks).every(Boolean);
+    };
+
+    const updateConfirmHint = () => {
+      const pwd = passwordInput.value;
+      const confirm = confirmInput.value;
+      if (!confirm) {
+        confirmHint.textContent = "";
+        confirmHint.className = "field-hint";
+        return true;
+      }
+      if (pwd === confirm) {
+        confirmHint.textContent = "Passwords match";
+        confirmHint.className = "field-hint success";
+        return true;
+      }
+      confirmHint.textContent = "Passwords do not match";
+      confirmHint.className = "field-hint error";
+      return false;
+    };
+
+    passwordInput.addEventListener("input", () => {
+      updatePasswordChecklist(false);
+      if (confirmInput.value) updateConfirmHint();
+    });
+    confirmInput.addEventListener("input", updateConfirmHint);
+
+    return { updatePasswordChecklist, updateConfirmHint, passwordInput, confirmInput };
+  },
+
   getBrandLogoSvg() {
     return `
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -265,8 +334,8 @@ const App = {
     });
   },
 
-  renderLogin() {
-    if (window.location.hash === "#register") {
+  renderLogin(noticeMessage = "", prefillIdentifier = "") {
+    if (window.location.hash === "#register" || window.location.hash === "#forgot-password") {
       history.replaceState(null, "", "#login");
     }
     const root = document.getElementById("root");
@@ -275,13 +344,17 @@ const App = {
         <div class="auth-card">
           ${this.renderAuthHeader("Welcome Back", "Login to manage hotel rooms, dining, and billing.")}
           ${this.renderAuthTabs("login")}
+          ${noticeMessage ? `<div id="login-notice" class="auth-success" style="display:block;">${this.escapeHtml(noticeMessage)}</div>` : ""}
           <form id="login-form">
             <div class="form-group">
               <label class="form-label" for="login-username">Email Address</label>
-              <input type="email" id="login-username" class="form-control" placeholder="Enter your Email" required autocomplete="email" />
+              <input type="text" id="login-username" class="form-control" placeholder="Enter your Email" value="${this.escapeHtml(prefillIdentifier)}" required autocomplete="email" />
             </div>
             <div class="form-group">
-              <label class="form-label" for="login-password">Password</label>
+              <div class="auth-label-row">
+                <label class="form-label" for="login-password">Password</label>
+                <button type="button" class="auth-link-btn" id="go-to-forgot-password">Forgot password?</button>
+              </div>
               <div class="password-input-wrap">
                 <input type="password" id="login-password" class="form-control" placeholder="Enter your Password" required autocomplete="current-password" />
                 <button type="button" id="toggle-login-password" class="password-toggle-btn" aria-label="Show password">Show</button>
@@ -300,6 +373,10 @@ const App = {
     this.bindPasswordToggle("toggle-login-password", "login-password");
     document.getElementById("tab-register").addEventListener("click", () => this.renderRegister());
     document.getElementById("go-to-register").addEventListener("click", () => this.renderRegister());
+    document.getElementById("go-to-forgot-password").addEventListener("click", () => {
+      const typed = document.getElementById("login-username").value.trim();
+      this.renderForgotPassword(typed);
+    });
 
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -325,16 +402,219 @@ const App = {
     });
   },
 
+  renderForgotPassword(prefillIdentifier = "") {
+    if (window.location.hash !== "#forgot-password") {
+      history.replaceState(null, "", "#forgot-password");
+    }
+    const root = document.getElementById("root");
+    root.innerHTML = `
+      <div class="auth-screen">
+        <div class="auth-card">
+          ${this.renderAuthHeader("Reset Password", "Enter your email or username to receive a 6-digit verification code.")}
+          <form id="forgot-request-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="forgot-identifier">Email Address or Username</label>
+              <input type="text" id="forgot-identifier" class="form-control" placeholder="Enter your Email or Username" value="${this.escapeHtml(prefillIdentifier)}" required autocomplete="email" />
+            </div>
+            <div id="forgot-request-error" class="auth-error"></div>
+            <button type="submit" id="forgot-request-btn" class="btn btn-primary auth-submit-btn">Send Reset Code</button>
+          </form>
+
+          <form id="forgot-verify-form" style="display:none;" novalidate>
+            <div id="forgot-delivery-info" class="auth-info"></div>
+            <div class="form-group">
+              <label class="form-label" for="reset-code">Verification Code (OTP)</label>
+              <input type="text" id="reset-code" class="form-control" placeholder="Enter 6-digit code" maxlength="6" inputmode="numeric" required autocomplete="one-time-code" />
+            </div>
+            <div id="forgot-verify-error" class="auth-error"></div>
+            <button type="submit" id="forgot-verify-btn" class="btn btn-primary auth-submit-btn">Verify OTP</button>
+            <div class="auth-footer-switch" style="margin-top:12px;">
+              Need another code? <button type="button" class="auth-link-btn" id="resend-reset-code">Request a new code</button>
+            </div>
+          </form>
+
+          <form id="forgot-reset-form" style="display:none;" novalidate>
+            <div id="forgot-verified-info" class="auth-success" style="display:block;">OTP verified. Please set your new password.</div>
+            <div class="form-group">
+              <label class="form-label" for="reset-new-password">New Password</label>
+              <div class="password-input-wrap">
+                <input type="password" id="reset-new-password" class="form-control" placeholder="Create a strong password" required autocomplete="new-password" />
+                <button type="button" id="toggle-reset-password" class="password-toggle-btn" aria-label="Show password">Show</button>
+              </div>
+              ${this.renderPasswordRulesHtml("reset-rule")}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reset-confirm-password">Confirm New Password</label>
+              <div class="password-input-wrap">
+                <input type="password" id="reset-confirm-password" class="form-control" placeholder="Re-enter your new password" required autocomplete="new-password" />
+                <button type="button" id="toggle-reset-confirm" class="password-toggle-btn" aria-label="Show password">Show</button>
+              </div>
+              <div id="reset-confirm-hint" class="field-hint"></div>
+            </div>
+            <div id="forgot-reset-error" class="auth-error"></div>
+            <button type="submit" id="forgot-reset-btn" class="btn btn-primary auth-submit-btn">Reset Password</button>
+          </form>
+
+          <div class="auth-footer-switch">
+            Remember your password? <button type="button" class="auth-link-btn" id="back-to-login">Back to Login</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    let activeIdentifier = prefillIdentifier.trim();
+    let verifiedCode = "";
+    const subtitleEl = document.querySelector(".auth-subtitle");
+    const requestForm = document.getElementById("forgot-request-form");
+    const verifyForm = document.getElementById("forgot-verify-form");
+    const resetForm = document.getElementById("forgot-reset-form");
+    const deliveryInfo = document.getElementById("forgot-delivery-info");
+
+    this.bindPasswordToggle("toggle-reset-password", "reset-new-password");
+    this.bindPasswordToggle("toggle-reset-confirm", "reset-confirm-password");
+    const checklist = this.bindPasswordChecklist(
+      "reset-new-password",
+      "reset-confirm-password",
+      "reset-confirm-hint",
+      "reset-rule"
+    );
+
+    document.getElementById("back-to-login").addEventListener("click", () => {
+      this.renderLogin("", activeIdentifier);
+    });
+
+    document.getElementById("resend-reset-code").addEventListener("click", () => {
+      verifyForm.style.display = "none";
+      resetForm.style.display = "none";
+      requestForm.style.display = "block";
+      verifiedCode = "";
+      if (subtitleEl) subtitleEl.textContent = "Enter your email or username to receive a 6-digit verification code.";
+      document.getElementById("forgot-request-error").style.display = "none";
+      document.getElementById("forgot-verify-error").style.display = "none";
+      document.getElementById("forgot-identifier").value = activeIdentifier;
+    });
+
+    requestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById("forgot-identifier").value.trim();
+      const errEl = document.getElementById("forgot-request-error");
+      const btn = document.getElementById("forgot-request-btn");
+      errEl.style.display = "none";
+
+      if (!identifier) {
+        errEl.innerText = "Please enter your email address or username.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Sending Code...";
+      try {
+        const res = await ApiClient.forgotPassword(identifier);
+        activeIdentifier = identifier;
+        verifiedCode = "";
+        requestForm.style.display = "none";
+        resetForm.style.display = "none";
+        verifyForm.style.display = "block";
+        if (subtitleEl) subtitleEl.textContent = "Enter the 6-digit verification code sent to your email.";
+
+        if (res.delivery_mode === "local" && res.reset_code) {
+          deliveryInfo.innerHTML = `
+            <div>${this.escapeHtml(res.message)}</div>
+            <div class="auth-reset-code-badge">${this.escapeHtml(res.reset_code)}</div>
+          `;
+        } else {
+          deliveryInfo.textContent = res.message;
+        }
+        deliveryInfo.style.display = "block";
+        document.getElementById("reset-code").value = "";
+        document.getElementById("forgot-verify-error").style.display = "none";
+        document.getElementById("reset-code").focus();
+      } catch (err) {
+        errEl.innerText = err.message || "Could not process password reset request.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Reset Code";
+      }
+    });
+
+    verifyForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("reset-code").value.trim();
+      const errEl = document.getElementById("forgot-verify-error");
+      const btn = document.getElementById("forgot-verify-btn");
+      errEl.style.display = "none";
+
+      if (!/^\d{6}$/.test(code)) {
+        errEl.innerText = "Please enter the 6-digit verification code.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying OTP...";
+      try {
+        await ApiClient.verifyResetOtp(activeIdentifier, code);
+        verifiedCode = code;
+        verifyForm.style.display = "none";
+        resetForm.style.display = "block";
+        if (subtitleEl) subtitleEl.textContent = "Create a strong new password for your account.";
+        document.getElementById("forgot-reset-error").style.display = "none";
+        checklist.passwordInput.focus();
+      } catch (err) {
+        errEl.innerText = err.message || "Invalid or expired verification code.";
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify OTP";
+      }
+    });
+
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("forgot-reset-error");
+      const btn = document.getElementById("forgot-reset-btn");
+      const newPassword = checklist.passwordInput.value;
+      const confirmPassword = checklist.confirmInput.value;
+      errEl.style.display = "none";
+
+      if (!checklist.updatePasswordChecklist(true)) {
+        errEl.innerText = "Password must meet all 4 requirements: 8+ chars, Uppercase, Lowercase, and Number.";
+        errEl.style.display = "block";
+        checklist.passwordInput.focus();
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        checklist.updateConfirmHint();
+        errEl.innerText = "Passwords do not match.";
+        errEl.style.display = "block";
+        checklist.confirmInput.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Resetting Password...";
+      try {
+        const res = await ApiClient.resetPassword({
+          email_or_username: activeIdentifier,
+          code: verifiedCode,
+          new_password: newPassword
+        });
+        this.renderLogin(res.message || "Password reset successfully. Please log in.", activeIdentifier);
+      } catch (err) {
+        errEl.innerText = err.message || "Failed to reset password.";
+        errEl.style.display = "block";
+        btn.disabled = false;
+        btn.textContent = "Reset Password";
+      }
+    });
+  },
+
   renderRegister() {
     if (window.location.hash !== "#register") {
       history.replaceState(null, "", "#register");
     }
-    const checkIconSvg = `
-      <svg class="password-rule-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M3.2 8.5L6.4 11.7L12.8 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    `;
-
     const root = document.getElementById("root");
     root.innerHTML = `
       <div class="auth-screen">
@@ -380,24 +660,7 @@ const App = {
                 <input type="password" id="reg-password" class="form-control" placeholder="Create a strong password" required autocomplete="new-password" />
                 <button type="button" id="toggle-reg-password" class="password-toggle-btn" aria-label="Show password">Show</button>
               </div>
-              <div class="password-rules" id="password-rules" aria-live="polite">
-                <div class="password-rule" id="rule-length" data-rule="length">
-                  ${checkIconSvg}
-                  <span>8+ chars</span>
-                </div>
-                <div class="password-rule" id="rule-uppercase" data-rule="uppercase">
-                  ${checkIconSvg}
-                  <span>Uppercase</span>
-                </div>
-                <div class="password-rule" id="rule-lowercase" data-rule="lowercase">
-                  ${checkIconSvg}
-                  <span>Lowercase</span>
-                </div>
-                <div class="password-rule" id="rule-number" data-rule="number">
-                  ${checkIconSvg}
-                  <span>Number</span>
-                </div>
-              </div>
+              ${this.renderPasswordRulesHtml("rule")}
             </div>
 
             <div class="form-group">
@@ -426,45 +689,12 @@ const App = {
     document.getElementById("tab-login").addEventListener("click", () => this.renderLogin());
     document.getElementById("go-to-login").addEventListener("click", () => this.renderLogin());
 
-    const passwordInput = document.getElementById("reg-password");
-    const confirmInput = document.getElementById("reg-confirm-password");
-    const confirmHint = document.getElementById("confirm-password-hint");
-
-    const updatePasswordChecklist = (highlightUnmet = false) => {
-      const checks = this.checkPasswordRules(passwordInput.value);
-      Object.entries(checks).forEach(([key, met]) => {
-        const el = document.getElementById(`rule-${key}`);
-        if (!el) return;
-        el.classList.toggle("met", met);
-        el.classList.toggle("unmet-error", !met && highlightUnmet);
-      });
-      return Object.values(checks).every(Boolean);
-    };
-
-    const updateConfirmHint = () => {
-      const pwd = passwordInput.value;
-      const confirm = confirmInput.value;
-      if (!confirm) {
-        confirmHint.textContent = "";
-        confirmHint.className = "field-hint";
-        return true;
-      }
-      if (pwd === confirm) {
-        confirmHint.textContent = "Passwords match";
-        confirmHint.className = "field-hint success";
-        return true;
-      }
-      confirmHint.textContent = "Passwords do not match";
-      confirmHint.className = "field-hint error";
-      return false;
-    };
-
-    passwordInput.addEventListener("input", () => {
-      updatePasswordChecklist(false);
-      if (confirmInput.value) updateConfirmHint();
-    });
-
-    confirmInput.addEventListener("input", updateConfirmHint);
+    const {
+      updatePasswordChecklist,
+      updateConfirmHint,
+      passwordInput,
+      confirmInput
+    } = this.bindPasswordChecklist("reg-password", "reg-confirm-password", "confirm-password-hint", "rule");
 
     document.getElementById("register-form").addEventListener("submit", async (e) => {
       e.preventDefault();

@@ -4,6 +4,22 @@ from pydantic import BaseModel, field_validator
 
 ALLOWED_REGISTER_ROLES = ("receptionist", "cashier", "waiter", "chef")
 
+
+def validate_password_strength(password: str) -> str:
+    """Validate that a password meets complexity requirements."""
+    missing = []
+    if len(password) < 8:
+        missing.append("8+ chars")
+    if not re.search(r"[A-Z]", password):
+        missing.append("Uppercase")
+    if not re.search(r"[a-z]", password):
+        missing.append("Lowercase")
+    if not re.search(r"[0-9]", password):
+        missing.append("Number")
+    if missing:
+        raise ValueError(f"Password must include: {', '.join(missing)}")
+    return password
+
 class Token(BaseModel):
     access_token: str
     refresh_token: str
@@ -79,18 +95,83 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def validate_password(cls, v: str) -> str:
-        missing = []
-        if len(v) < 8:
-            missing.append("8+ chars")
-        if not re.search(r"[A-Z]", v):
-            missing.append("Uppercase")
-        if not re.search(r"[a-z]", v):
-            missing.append("Lowercase")
-        if not re.search(r"[0-9]", v):
-            missing.append("Number")
-        if missing:
-            raise ValueError(f"Password must include: {', '.join(missing)}")
-        return v
+        return validate_password_strength(v)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email_or_username: str
+
+    @field_validator("email_or_username")
+    @classmethod
+    def validate_identifier(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Please enter your email address or username")
+        return cleaned
+
+
+class ForgotPasswordResponse(BaseModel):
+    message: str
+    delivery_mode: str
+    expires_in_minutes: int
+    reset_code: Optional[str] = None
+
+
+class VerifyResetOtpRequest(BaseModel):
+    email_or_username: str
+    code: str
+
+    @field_validator("email_or_username")
+    @classmethod
+    def validate_identifier(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Please enter your email address or username")
+        return cleaned
+
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not re.match(r"^\d{6}$", cleaned):
+            raise ValueError("Reset code must be a 6-digit number")
+        return cleaned
+
+
+class VerifyResetOtpResponse(BaseModel):
+    message: str
+    verified: bool = True
+
+
+class ResetPasswordRequest(BaseModel):
+    email_or_username: str
+    code: str
+    new_password: str
+
+    @field_validator("email_or_username")
+    @classmethod
+    def validate_identifier(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Please enter your email address or username")
+        return cleaned
+
+    @field_validator("code")
+    @classmethod
+    def validate_code(cls, v: str) -> str:
+        cleaned = v.strip()
+        if not re.match(r"^\d{6}$", cleaned):
+            raise ValueError("Reset code must be a 6-digit number")
+        return cleaned
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, v: str) -> str:
+        return validate_password_strength(v)
+
+
+class ResetPasswordResponse(BaseModel):
+    message: str
 
 class UserResponse(BaseModel):
     id: str

@@ -91,7 +91,13 @@ class ApiClient {
       ...(options.headers || {})
     };
 
-    const isAuthEndpoint = endpoint.includes("/auth/login") || endpoint.includes("/auth/register") || endpoint.includes("/auth/refresh");
+    const isAuthEndpoint =
+      endpoint.includes("/auth/login") ||
+      endpoint.includes("/auth/register") ||
+      endpoint.includes("/auth/refresh") ||
+      endpoint.includes("/auth/forgot-password") ||
+      endpoint.includes("/auth/verify-reset-otp") ||
+      endpoint.includes("/auth/reset-password");
     const token = this.getToken();
     if (token && !isAuthEndpoint) {
       headers["Authorization"] = `Bearer ${token}`;
@@ -156,6 +162,27 @@ class ApiClient {
 
   static register(payload) {
     return this.request("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+  }
+
+  static forgotPassword(emailOrUsername) {
+    return this.request("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email_or_username: emailOrUsername })
+    });
+  }
+
+  static verifyResetOtp(emailOrUsername, code) {
+    return this.request("/auth/verify-reset-otp", {
+      method: "POST",
+      body: JSON.stringify({ email_or_username: emailOrUsername, code })
+    });
+  }
+
+  static resetPassword(payload) {
+    return this.request("/auth/reset-password", {
       method: "POST",
       body: JSON.stringify(payload)
     });

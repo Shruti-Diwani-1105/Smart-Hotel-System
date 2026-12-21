@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean, ForeignKey, Text, JSON
+from sqlalchemy import Column, String, Boolean, ForeignKey, Text, JSON, DateTime, Integer
 from sqlalchemy.orm import relationship
 from backend.app.database.session import Base
 from backend.app.models.base import BaseModelMixin
@@ -29,3 +29,16 @@ class User(Base, BaseModelMixin):
     orders_taken = relationship("Order", foreign_keys="Order.waiter_id", back_populates="waiter")
     invoices_created = relationship("Invoice", foreign_keys="Invoice.created_by_user_id", back_populates="created_by")
     payments_received = relationship("Payment", foreign_keys="Payment.received_by_user_id", back_populates="received_by")
+    password_reset_tokens = relationship("PasswordResetToken", back_populates="user", cascade="all, delete-orphan")
+
+
+class PasswordResetToken(Base, BaseModelMixin):
+    __tablename__ = "password_reset_tokens"
+
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    code_hash = Column(String(255), nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    used_at = Column(DateTime, nullable=True)
+    attempts = Column(Integer, default=0, nullable=False)
+
+    user = relationship("User", back_populates="password_reset_tokens")

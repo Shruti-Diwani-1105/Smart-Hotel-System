@@ -1,6 +1,6 @@
 from backend.app.database.session import Base
 from backend.app.models.base import BaseModelMixin
-from backend.app.models.user import Role, User
+from backend.app.models.user import Role, User, PasswordResetToken
 from backend.app.models.hotel import Customer, RoomCategory, Room, RoomBooking, RoomCharge
 from backend.app.models.restaurant import (
     Table, FoodCategory, MenuItem, MenuVariant,
@@ -16,6 +16,7 @@ __all__ = [
     "BaseModelMixin",
     "Role",
     "User",
+    "PasswordResetToken",
     "Customer",
     "RoomCategory",
     "Room",
