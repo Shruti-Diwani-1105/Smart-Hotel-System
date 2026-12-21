@@ -12,9 +12,30 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
 
-[Overview](#-system-overview) • [Download](#-download-standalone-desktop-app-exe) • [Architecture](#-architecture) • [Key Features](#-key-features) • [Tech Stack](#-technology-stack) • [Quick Start](#-windows-10--11-quick-start) • [Roles](#-user-roles--credentials) • [Testing](#-automated-testing)
+[Overview](#-system-overview) • [Download](#-download-desktop--mobile-apps) • [Architecture](#-architecture) • [Key Features](#-key-features) • [Tech Stack](#-technology-stack) • [Quick Start](#-windows-10--11-quick-start) • [Roles](#-user-roles--credentials) • [Testing](#-automated-testing)
 
 </div>
+
+---
+
+## 💾 Download Desktop & Mobile Apps
+
+You can install and run **Smart Hotel System** directly without setting up Python, Node.js, or build tools:
+
+### 🖥️ Windows Desktop Terminal (Admin • Receptionist • Cashier)
+1. **Download:**
+   - 👉 [**Direct Download Installer (`Smart-Hotel-System-Setup.exe` — 159 MB)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Setup.exe) *(Recommended — one-click Windows installer)*
+   - 📦 [**Portable ZIP (`Smart-Hotel-System-Windows.zip` — 231 MB)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System-Windows.zip) *(Extract and run `Smart Hotel System.exe`)*
+2. **Install & Launch:** Double-click **`Smart-Hotel-System-Setup.exe`** (or extract the portable ZIP and launch **`Smart Hotel System.exe`**) on any Windows 10/11 computer.
+
+### 📱 Android Staff App (Waiter • Chef KDS)
+1. **Download:**
+   - 🤖 [**Direct Download Android APK (`Smart-Hotel-System.apk` — 70 MB)**](https://github.com/Shruti-Diwani-1105/Smart-Hotel-System/releases/latest/download/Smart-Hotel-System.apk) *(Install directly on Android devices)*
+2. **Install & Connect:** Open **`Smart-Hotel-System.apk`** on your Android phone/tablet (enable *"Install from unknown sources"* if prompted), then connect to your Windows PC's local Wi-Fi IP (`:8000`).
+
+> **Latest Updates:** Includes Forgot Password with 3-step Email OTP verification and Admin controls to remove tables and rooms.
+
+---
 
 ## 🌟 System Overview
 
